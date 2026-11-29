@@ -51,6 +51,11 @@ enableRobotsTXT = true    # robots.txt with a pointer to the sitemap
     url = 'tools/'
     weight = 25
   [[menu.main]]
+    identifier = 'defender-configurator'
+    name = 'DefenderConfigurator'
+    url = 'defender-configurator/'
+    weight = 27
+  [[menu.main]]
     identifier = 'posts'
     name = 'Posts'
     url = 'posts/'
