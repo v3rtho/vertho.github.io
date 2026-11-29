@@ -13,7 +13,7 @@ Over the years I built a few tools to make my own work with Microsoft security p
 {{< tool name="Defender Configurator" repo="https://github.com/v3rtho/DefenderConfigurator" tagline="Onboard a new Microsoft Defender tenant from blueprint to report, in one tool." >}}
 Compares a customer tenant with your JSON blueprints, applies only the settings you approve and writes a before/after report:
 
-- **Blueprints per menu**: Defender portal, Endpoints, Identities, Cloud Apps, and Email and Collaboration, or all at once
+- **Blueprints per menu**: Defender portal, Endpoints, Intune, Identities, Cloud Apps, and Email and Collaboration, or all at once
 - **Customer files**: device groups, tags and tag rules, roles, gMSAs, domains, IP ranges and email values per customer
 - **Intune**: Defender Antivirus, ASR and other endpoint security policies, and a comparison with the baseline
 - **Safe by design**: confirmation, a fresh read and tenant check in the same call, and a read-back of every change

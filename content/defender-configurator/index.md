@@ -66,11 +66,11 @@ Every setting in a blueprint has an **area** (the group of settings it belongs t
 }
 ```
 
-Values are `true` or `false` for switches, `"Standard"` or `"Strict"` for email policies, `"Off"`, `"AllDevices"` or `"TaggedDevices"` for the enforcement scope, and a quarantine policy name for the Teams quarantine settings.
+Values are `true` or `false` for switches, `"Standard"` or `"Strict"` for email policies, `"Off"`, `"AllDevices"` or `"TaggedDevices"` for the enforcement scope, a quarantine policy name for the Teams quarantine settings, and `true` or an object with options for Intune policies.
 
 A blueprint deliberately holds **only settings that fit any tenant**. Anything that belongs to one customer, such as a device group, a domain or a mailbox, goes in a customer file instead.
 
-### The five blueprints
+### The six blueprints
 
 The tool ships with a blueprint for each menu. The values below are the ones in the files today. They are a starting point: review them against your own standard and change what you want.
 
@@ -118,6 +118,43 @@ A few things to know about the Endpoints blueprint:
 - A feature the tenant has no licence for is shown as *Cannot be set* instead of failing.
 - With the enforcement scope on **tagged devices**, nothing happens on a device until it has the tag `MDE-Management`. You add that tag on the *Device Tags* page or through a customer file. `AllDevices` applies the Intune policies to every device of a platform, and the confirmation warns you about it.
 - Turning the main switch on in the portal resets every platform to *all devices*. The tool sends the blueprint's platform values in the same request instead, so devices are never briefly in scope by accident.
+
+#### Intune
+
+Needs the Graph sign-in. These are two Endpoint security policies in Intune, the same ones the *Defender AV* and *Attack Surface Reduction* pages create.
+
+| Policy | Blueprint | Why |
+| --- | --- | --- |
+| Defender Antivirus policy *Defender Antivirus - Baseline* | Network protection and PUA protection in block, cloud block level High, all samples sent automatically, daily quick scan at 12:00, CPU limit 50 %, local admin exclusions ignored | Real-time, behaviour, script, email, archive and cloud-delivered protection on, in 25 settings |
+| Attack surface reduction rules policy *ASR Rules - Baseline* | Standard, controlled folder access in audit | Microsoft's three standard protection rules block from day one; the other rules audit until their events are reviewed |
+
+The value of a policy is `true` for the default options, or an object with only the options you want to change:
+
+```json
+{ "area": "IntunePolicies", "name": "DefenderAntivirus",
+  "value": { "NetworkProtection": "Audit", "CloudBlockLevel": "HighPlus" },
+  "reason": "Network protection starts in audit for the first roll-out." },
+{ "area": "IntunePolicies", "name": "AsrRules",
+  "value": { "Mode": "Standard", "ControlledFolderAccess": "Audit" },
+  "reason": "Standard protection rules in block, the others in audit." }
+```
+
+| Policy | Option | Values |
+| --- | --- | --- |
+| Defender Antivirus | `NetworkProtection`, `PotentiallyUnwantedApps` | `Block` or `Audit` |
+| | `CloudBlockLevel` | `High`, `HighPlus` or `ZeroTolerance` |
+| | `SampleSubmission` | `SendAll` or `SendSafe` |
+| | `QuickScanTime` | the daily quick scan, as `"HH:mm"` |
+| | `CpuLimit` | 5 to 100 |
+| | `IgnoreLocalAdminExclusions` | `true` or `false` |
+| ASR rules | `Mode` | `Standard`, `Block` (all rules) or `Audit` (all rules) |
+| | `ControlledFolderAccess` | `Audit`, `Block` or `NotConfigured` |
+
+The Intune blueprint works like the email policies:
+
+- When the policy is **missing**, applying creates it **without an assignment**, so no device gets it until you assign it to a group, a pilot group first.
+- When a policy with that name **exists**, the tool compares it setting by setting. If a setting is missing or has another value, it shows *change it in Intune* and names the settings. It never changes an existing policy.
+- Exploit Protection, App and Browser Isolation, Application control and the forgotten Defender settings are not in the blueprint, because they depend on files and choices that differ per customer. You create those on their own pages.
 
 #### Identities
 
@@ -173,11 +210,11 @@ On the **Apply Blueprints** page you choose a menu, or **All menus** to load eve
 | --- | --- |
 | Matches the blueprint | Nothing to do |
 | Differs from the blueprint | The tool can apply the blueprint value |
-| Missing: '...' is created | An email policy with the blueprint's name doesn't exist yet; applying creates it |
-| Exists with other values: change it in the portal | An email policy with that name exists but doesn't match Standard or Strict; the tool leaves it alone |
+| Missing: '...' is created | An email or Intune policy with the blueprint's name doesn't exist yet; applying creates it |
+| Exists with other values: change it in the portal (or in Intune) | A policy with that name exists but doesn't have the blueprint's values; the tool leaves it alone |
 | Not read, Not available, Cannot be set | A sign-in isn't connected, a licence is missing or the tenant doesn't offer the setting. The reason is shown |
 
-**Open in Window** shows the comparison in a large window where you can hide the settings that already match. Then you tick what to change and click *Apply Selected Settings*. The confirmation shows the tenant, every change, and a warning for the settings with a large effect: automatic sensor activation, the enforcement scope, Enforce app access, user enrichment, the app connectors, new email policies and the MDO automation approver. Afterwards, *Save Report* writes the HTML report for the customer file.
+**Open in Window** shows the comparison in a large window where you can hide the settings that already match. Then you tick what to change and click *Apply Selected Settings*. The confirmation shows the tenant, every change, and a warning for the settings with a large effect: automatic sensor activation, the enforcement scope, Enforce app access, user enrichment, the app connectors, new email policies, new Intune policies without an assignment, and the MDO automation approver. If the Defender, Exchange and Graph sign-ins belong to different tenants, the tool refuses to apply. Afterwards, *Save Report* writes the HTML report for the customer file.
 
 ### Changing a blueprint
 
