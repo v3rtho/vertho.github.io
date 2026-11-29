@@ -1,0 +1,58 @@
+{{- /* PaperMod hook: added at the end of every page.
+       Consent banner for GoatCounter page view counting (opt-in). GoatCounter only loads after
+       the visitor clicks Accept; the choice is kept in this browser (localStorage). Any element
+       with data-consent-open (see the consent-settings shortcode) opens the banner again.
+       Only on the live site, so local "hugo server" previews are not counted.
+       Stats: https://vertho.goatcounter.com */ -}}
+{{- if hugo.IsProduction }}
+<div class="consent-banner" id="consent-banner" role="dialog" aria-live="polite" aria-label="Analytics consent" hidden>
+  <p>
+    May I count your visit? I use <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a> to see which pages are read.
+    It uses no cookies and stores no personal data. <a href="{{ "privacy/" | relLangURL }}">Privacy</a>
+  </p>
+  <div class="consent-actions">
+    <button type="button" class="consent-btn consent-decline" id="consent-decline">Decline</button>
+    <button type="button" class="consent-btn consent-accept" id="consent-accept">Accept</button>
+  </div>
+</div>
+<script>
+(function () {
+  var KEY = 'vertho-analytics-consent';
+  var banner = document.getElementById('consent-banner');
+  function getChoice() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function setChoice(value) { try { localStorage.setItem(KEY, value); } catch (e) { } }
+  function loadCounter() {
+    if (document.getElementById('goatcounter-script')) return;
+    var s = document.createElement('script');
+    s.id = 'goatcounter-script';
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', 'https://vertho.goatcounter.com/count');
+    document.head.appendChild(s);
+  }
+  function showStatus() {
+    var choice = getChoice();
+    document.querySelectorAll('[data-consent-status]').forEach(function (el) {
+      el.textContent = choice === 'yes' ? 'You accepted: your visits are counted.'
+                     : choice === 'no' ? 'You declined: your visits are not counted.'
+                     : 'You have not made a choice yet: your visits are not counted.';
+    });
+  }
+  function choose(value) {
+    setChoice(value);
+    banner.hidden = true;
+    if (value === 'yes') loadCounter();
+    showStatus();
+  }
+  document.getElementById('consent-accept').addEventListener('click', function () { choose('yes'); });
+  document.getElementById('consent-decline').addEventListener('click', function () { choose('no'); });
+  document.querySelectorAll('[data-consent-open]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); banner.hidden = false; document.getElementById('consent-accept').focus(); });
+  });
+  var choice = getChoice();
+  if (choice === 'yes') loadCounter();
+  else if (choice !== 'no') banner.hidden = false;
+  showStatus();
+})();
+</script>
+{{- end }}

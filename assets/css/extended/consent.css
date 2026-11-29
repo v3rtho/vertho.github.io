@@ -1,0 +1,76 @@
+/* Analytics consent banner (layouts/_partials/extend_footer.html) and the
+   consent-settings shortcode on the privacy page. Uses PaperMod's theme colours. */
+.consent-banner {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 100;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 14px 18px;
+  background: var(--entry);
+  color: var(--content);
+  border: 1px solid var(--tertiary);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.consent-banner[hidden] {
+  display: none;
+}
+
+.consent-banner p {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.consent-banner a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.consent-actions {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.consent-btn {
+  padding: 7px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--tertiary);
+  background: var(--theme);
+  color: var(--primary);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.consent-btn.consent-accept {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--theme);
+}
+
+.consent-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.consent-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 20px 0;
+}
+
+.post-content .consent-settings .consent-btn {
+  margin: 0;
+}

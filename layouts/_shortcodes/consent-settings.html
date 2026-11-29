@@ -1,0 +1,6 @@
+{{- /* Shows the visitor's analytics choice and a button that opens the consent banner again.
+       The banner and its script are in layouts/_partials/extend_footer.html (live site only). */ -}}
+<div class="consent-settings">
+  <span data-consent-status>{{ if hugo.IsProduction }}Loading your choice...{{ else }}The consent banner only appears on the live site.{{ end }}</span>
+  <button type="button" class="consent-btn" data-consent-open>Change my choice</button>
+</div>

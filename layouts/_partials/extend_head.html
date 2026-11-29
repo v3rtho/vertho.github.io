@@ -1,6 +1,3 @@
 {{- /* PaperMod hook: added to the <head> of every page.
-       GoatCounter page view counting (cookieless, no personal data). Only on the live site,
-       so local "hugo server" previews are not counted. Stats: https://vertho.goatcounter.com */ -}}
-{{- if hugo.IsProduction }}
-<script data-goatcounter="https://vertho.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-{{- end }}
+       GoatCounter is no longer loaded here: it only loads after the visitor accepts in the
+       consent banner (layouts/_partials/extend_footer.html). */ -}}

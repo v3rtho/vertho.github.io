@@ -34,6 +34,10 @@ enableRobotsTXT = true    # robots.txt with a pointer to the sitemap
     name = 'rss'
     url = 'index.xml'
 
+  # Footer link to the privacy page (analytics consent)
+  [params.footer]
+    text = '[Privacy](/privacy/)'
+
 [menu]
   [[menu.main]]
     identifier = 'about'
