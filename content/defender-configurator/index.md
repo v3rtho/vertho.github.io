@@ -121,12 +121,14 @@ A few things to know about the Endpoints blueprint:
 
 #### Intune
 
-Needs the Graph sign-in. These are two Endpoint security policies in Intune, the same ones the *Defender AV* and *Attack Surface Reduction* pages create.
+Needs the Graph sign-in. These are four Defender policies in Intune, the same ones the *Defender AV*, *Attack Surface Reduction*, *Forgotten Settings* and *AI Agent Protection* pages create.
 
 | Policy | Blueprint | Why |
 | --- | --- | --- |
 | Defender Antivirus policy *Defender Antivirus - Baseline* | Network protection and PUA protection in block, cloud block level High, all samples sent automatically, daily quick scan at 12:00, CPU limit 50 %, local admin exclusions ignored | Real-time, behaviour, script, email, archive and cloud-delivered protection on, in 25 settings |
 | Attack surface reduction rules policy *ASR Rules - Baseline* | Standard, controlled folder access in audit | Microsoft's three standard protection rules block from day one; the other rules audit until their events are reviewed |
+| Forgotten Defender settings policy *Defender - Forgotten Settings* | File hash computation, warn verdicts converted to block, protection during Windows setup, exclusions hidden from local admins and users, excluded files in the quick scan, Intel TDT on | Defender settings the antivirus profile doesn't show, so they are easily forgotten. A settings catalog policy (Devices > Configuration) |
+| AI agent runtime protection policy *AI Agent Runtime Protection - Baseline* | Audit | Defender inspects supported local AI agents for prompt injection and high-risk actions. In audit mode it reports detections and blocks nothing, so you can review the events first |
 
 The value of a policy is `true` for the default options, or an object with only the options you want to change:
 
@@ -136,7 +138,13 @@ The value of a policy is `true` for the default options, or an object with only 
   "reason": "Network protection starts in audit for the first roll-out." },
 { "area": "IntunePolicies", "name": "AsrRules",
   "value": { "Mode": "Standard", "ControlledFolderAccess": "Audit" },
-  "reason": "Standard protection rules in block, the others in audit." }
+  "reason": "Standard protection rules in block, the others in audit." },
+{ "area": "IntunePolicies", "name": "ForgottenSettings",
+  "value": { "IntelTDTEnabled": "NotConfigured" },
+  "reason": "No Intel processors at this customer." },
+{ "area": "IntunePolicies", "name": "AiAgentProtection",
+  "value": { "Mode": "Audit" },
+  "reason": "Review the AI agent detections before blocking." }
 ```
 
 | Policy | Option | Values |
@@ -149,12 +157,18 @@ The value of a policy is `true` for the default options, or an object with only 
 | | `IgnoreLocalAdminExclusions` | `true` or `false` |
 | ASR rules | `Mode` | `Standard`, `Block` (all rules) or `Audit` (all rules) |
 | | `ControlledFolderAccess` | `Audit`, `Block` or `NotConfigured` |
+| Forgotten settings | `EnableFileHashComputation`, `AllowSwitchToAsyncInspection`, `EnableConvertWarnToBlock`, `OobeEnableRtpAndSigUpdate`, `HideExclusionsFromLocalAdmins`, `HideExclusionsFromLocalUsers`, `QuickScanIncludeExclusions` | `true`, `false` or `NotConfigured` |
+| | `IntelTDTEnabled` | `On`, `Off`, `Default` or `NotConfigured` |
+| AI agent runtime protection | `Mode` | `Audit` or `Block` |
+
+The AI agent runtime protection profile is new, so its settings aren't written into the tool. Each time, the tool reads the template from Intune. It gives every protection method its audit option (or its block option), and also sets any main switch those methods depend on. A setting without such an option stays *Not configured*, and the *AI Agent Protection* page lists it in its preview.
 
 The Intune blueprint works like the email policies:
 
 - When the policy is **missing**, applying creates it **without an assignment**, so no device gets it until you assign it to a group, a pilot group first.
 - When a policy with that name **exists**, the tool compares it setting by setting. If a setting is missing or has another value, it shows *change it in Intune* and names the settings. It never changes an existing policy.
-- Exploit Protection, App and Browser Isolation, Application control and the forgotten Defender settings are not in the blueprint, because they depend on files and choices that differ per customer. You create those on their own pages.
+- Before creating the forgotten settings policy, the tool checks every setting against Intune's own definitions. A setting Intune doesn't offer is left out and named.
+- Exploit Protection, App and Browser Isolation and Application control are not in the blueprint, because they depend on files and choices that differ per customer. You create those on their own pages.
 
 #### Identities
 
@@ -435,7 +449,7 @@ Customer files contain customer data such as tenant IDs, users, domains and IP r
 | --- | --- |
 | Defender portal | Preview features and unified RBAC: roles from templates or your own selection of permissions, assigned to Entra ID groups |
 | Endpoints | Advanced features (EDR in block mode, tamper protection, and so on), device groups, manual device tags, rule-based tag rules and the enforcement scope of security settings management |
-| Intune | Defender Antivirus, forgotten Defender settings, ASR rules, Exploit Protection, App and Browser Isolation and Application control policies, a comparison of existing antivirus policies with the baseline, and an HTML document of your endpoint security policies |
+| Intune | Defender Antivirus, forgotten Defender settings, ASR rules, Exploit Protection, App and Browser Isolation, Application control and AI agent runtime protection policies, a comparison of existing antivirus policies with the baseline, and an HTML document of your endpoint security policies |
 | Identities | Sensor health and coverage, automatic Windows auditing and sensor activation, gMSA directory accounts and the action account |
 | Cloud Apps | A check of what new tenants often miss, app connectors and Microsoft 365 components, file monitoring, user enrichment, Enforce app access, managed domains and IP ranges |
 | Email and Collaboration | Microsoft's Standard or Strict anti-phishing, anti-spam, anti-malware, Safe Attachments and Safe Links policies, your own policies from a JSON file, user reported settings, Teams protection, priority accounts, user tags and MDO automation |
