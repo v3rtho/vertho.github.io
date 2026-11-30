@@ -429,7 +429,7 @@ After *Read Tenant and Compare* on the Customer Settings page, every item gets a
 | Cannot be compared or added | The reason is shown: a device that isn't found, a group name that matches two groups, a missing sign-in |
 | In the tenant, not in the customer file | Shown for information, for domains, IP ranges, device groups, tag rules and priority accounts. **Never removed** |
 
-You tick the items, or use *Select All Missing*, and click *Apply Selected Items*. As everywhere, the tool reads the tenant again just before it writes, checks the tenant in the same call and reads everything back. The report lists the items added, the full comparison and the overrides.
+**Open in Window** shows this comparison in the same large window as on Apply Blueprints. There you can show only the items that are missing or need attention. Ticks you set in the window stay on the page. You tick the items, or use *Select All Missing*, and click *Apply Selected Items*. As everywhere, the tool reads the tenant again just before it writes, checks the tenant in the same call and reads everything back. The report lists the items added, the full comparison and the overrides.
 
 ### Putting it together
 
